@@ -1310,26 +1310,35 @@ I require pull request titles to follow the [Conventional Commits specification]
   // })
 
   app.on("push", (ctx) => {
-    console.log(`debug: send post`);
-    fetch("https://slack.mybot.saahild.com/github-cb-for-slack", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: process.env["SLZ_AUTH"],
-      },
-      body: JSON.stringify({
-        repo_name: ctx.payload.repository.name,
-        commit_id: ctx.payload.after,
-        commit_url: `https://github.com/${
-          ctx.payload.repository.owner.login || "NeonGamerBot-QK"
-        }/${ctx.payload.repository.name}/commits/${ctx.payload.after}`,
-        is_zeon: ctx.payload.pusher.name.includes("zeon"),
-      }),
-    })
-      .catch(console.error)
-      .then((r) => {
-        r.text().then(console.log);
-      });
+    // Slack bridge (slack.mybot.saahild.com) is gone; notification disabled.
+    // console.log(`debug: send post`);
+    // // Slack bridge URL is overridable so a hostname change doesn't need a code change.
+    // const slackBridgeUrl =
+    // process.env["SLACK_BRIDGE_URL"] ||
+    // "https://slack.mybot.saahild.com/github-cb-for-slack";
+    // // Fire-and-forget: a failing bridge (DNS, network, bad body) must never crash the app.
+    // // The single trailing catch also covers r.text(), which the old catch-then chain skipped
+    // // (it called r.text() on undefined after a failed fetch, causing an unhandled rejection).
+    // fetch(slackBridgeUrl, {
+    // method: "POST",
+    // headers: {
+    // "Content-Type": "application/json",
+    // Authorization: process.env["SLZ_AUTH"],
+    // },
+    // body: JSON.stringify({
+    // repo_name: ctx.payload.repository.name,
+    // commit_id: ctx.payload.after,
+    // commit_url: `https://github.com/${
+    // ctx.payload.repository.owner.login || "NeonGamerBot-QK"
+    // }/${ctx.payload.repository.name}/commits/${ctx.payload.after}`,
+    // is_zeon: ctx.payload.pusher.name.includes("zeon"),
+    // }),
+    // })
+    // .then((response) => response.text())
+    // .then(console.log)
+    // .catch((error) => {
+    // console.error(`Slack bridge notification failed: ${error.message}`);
+    // });
     if (ctx.payload.repository.name !== "zeon") {
       app.log(`Not my repo to pull from`);
       return;
@@ -1384,7 +1393,9 @@ I require pull request titles to follow the [Conventional Commits specification]
                 "X-GitHub-Api-Version": "2022-11-28",
               },
             },
-          );
+          ).catch((error) => {
+            console.error(`Accepting invitation failed: ${error.message}`);
+          });
         });
     } catch (e) {}
     try {
