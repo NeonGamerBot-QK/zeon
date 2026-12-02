@@ -436,12 +436,14 @@ module.exports = async (app) => {
           );
           const method = match ? match[1] : "SQUASH";
           await octokit.graphql(
-            `mutation($id: ID!, $method: PullRequestMergeMethod!) {
-              enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: $method }) {
+            // "method" is reserved by @octokit/graphql (it is the HTTP method
+            // option), so the GraphQL variable must use a different name.
+            `mutation($id: ID!, $mergeMethod: PullRequestMergeMethod!) {
+              enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: $mergeMethod }) {
                 pullRequest { id }
               }
             }`,
-            { id: prData.node_id, method },
+            { id: prData.node_id, mergeMethod: method },
           );
           await octokit.issues.updateComment({
             owner,
